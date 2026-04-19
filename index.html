@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAB Instant Mock Interview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; background: #0f172a; color: #e2e8f0; padding: 20px; min-height: 100vh; }
+  .container { max-width: 800px; margin: 0 auto; }
+  h1 { font-size: 24px; margin-bottom: 20px; }
+  .screen { display: none; background: #1e293b; padding: 24px; border-radius: 12px; margin-bottom: 20px; }
+  .screen.active { display: block; }
+  input, select, button, textarea { width: 100%; padding: 12px; margin: 6px 0; border: 1px solid #334155; border-radius: 8px; background: #0f172a; color: #e2e8f0; font-size: 14px; }
+  button { background: #3b82f6; color: white; border: none; cursor: pointer; font-weight: 600; }
+  button:hover { background: #2563eb; }
+  button:disabled { background: #475569; cursor: not-allowed; }
+  .chat-log { height: 400px; overflow-y: auto; border: 1px solid #334155; border-radius: 8px; padding: 16px; margin: 12px 0; background: #0f172a; }
+  .msg { margin-bottom: 12px; padding: 10px; border-radius: 8px; }
+  .msg.user { background: #1e40af; }
+  .msg.ai { background: #334155; }
+  .msg.system { background: #78350f; font-style: italic; font-size: 12px; }
+  .controls { display: flex; gap: 8px; }
+  .controls button { flex: 1; }
+  .mic-btn.recording { background: #dc2626; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+  .error { color: #fca5a5; padding: 10px; background: #7f1d1d; border-radius: 6px; margin: 10px 0; }
+  .score-card { background: #0f172a; padding: 16px; border-radius: 8px; margin: 8px 0; }
+  .score-num { font-size: 48px; font-weight: bold; color: #3b82f6; }
+  label { display: block; margin-top: 10px; font-size: 13px; color: #94a3b8; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🎯 MAB Instant Mock Interview</h1>
+  
+  <!-- SCREEN 1: Login -->
+  <div id="screen-login" class="screen active">
+    <h2>Enter your student code</h2>
+    <input type="text" id="student-code" placeholder="MAB-1001" autocomplete="off">
+    <button onclick="login()">Continue</button>
+    <div id="login-error" class="error" style="display:none"></div>
+  </div>
+  
+  <!-- SCREEN 2: Config -->
+  <div id="screen-config" class="screen">
+    <h2>Welcome, <span id="student-name"></span></h2>
+    <p style="color:#94a3b8;font-size:13px">Sessions remaining today: <span id="sessions-left"></span></p>
+    
+    <label>Industry</label><select id="cfg-industry"></select>
+    <label>Region</label><select id="cfg-region"></select>
+    <label>Business size</label><select id="cfg-size"></select>
+    <label>Work type</label><select id="cfg-work_type"></select>
+    <label>Client tone</label><select id="cfg-tone"></select>
+    <label>Difficulty</label><select id="cfg-difficulty"></select>
+    <label>Duration (min)</label><select id="cfg-duration_min"></select>
+    <label>Scoring focus</label><select id="cfg-scoring_focus"></select>
+    <label>Client voice</label><select id="cfg-client_voice"></select>
+    
+    <button onclick="startSession()" style="margin-top:16px">Start Interview</button>
+  </div>
+  
+  <!-- SCREEN 3: Chat -->
+  <div id="screen-chat" class="screen">
+    <div id="timer" style="text-align:right;color:#94a3b8;font-size:13px">Time: 0:00</div>
+    <div id="chat-log" class="chat-log"></div>
+    <textarea id="user-input" rows="3" placeholder="Type or click mic to speak..."></textarea>
+    <div class="controls">
+      <button id="mic-btn" class="mic-btn" onclick="toggleMic()">🎤 Mic</button>
+      <button onclick="sendMessage()">Send</button>
+      <button onclick="endSession()" style="background:#dc2626">End & Score</button>
+    </div>
+  </div>
+  
+  <!-- SCREEN 4: Report -->
+  <div id="screen-report" class="screen">
+    <h2>Your Score</h2>
+    <div class="score-card">
+      <div class="score-num" id="overall-score">--</div>
+      <p style="color:#94a3b8">Overall Performance</p>
+    </div>
+    <div id="dimensions"></div>
+    <h3 style="margin-top:20px">✅ What worked</h3>
+    <div id="wins"></div>
+    <h3 style="margin-top:20px">⚠️ What to improve</h3>
+    <div id="improvements"></div>
+    <button onclick="location.reload()" style="margin-top:20px">Start New Session</button>
+  </div>
+</div>
+
+<script>
+  // PASTE YOUR APPS SCRIPT WEB APP URL BELOW (after deployment)
+  const API_URL = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
+  
+  let studentCode = '';
+  let sessionId = '';
+  let systemPrompt = '';
+  let history = [];
+  let sessionConfig = {};
+  let startTime = null;
+  let timerInterval = null;
+  let recognition = null;
+  let isRecording = false;
+  
+  async function apiCall(action, data = {}) {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' }, // avoids CORS preflight
+      body: JSON.stringify({ action, ...data })
+    });
+    return await response.json();
+  }
+  
+  async function login() {
+    const code = document.getElementById('student-code').value.trim().toUpperCase();
+    const errEl = document.getElementById('login-error');
+    errEl.style.display = 'none';
+    
+    const result = await apiCall('validateStudent', { student_code: code });
+    if (!result.success) {
+      errEl.textContent = result.error;
+      errEl.style.display = 'block';
+      return;
+    }
+    
+    studentCode = code;
+    document.getElementById('student-name').textContent = result.name;
+    document.getElementById('sessions-left').textContent = result.sessions_remaining_today;
+    
+    await loadDropdowns();
+    showScreen('config');
+  }
+  
+  async function loadDropdowns() {
+    const result = await apiCall('getDropdowns');
+    const d = result.dropdowns;
+    Object.keys(d).forEach(key => {
+      const sel = document.getElementById('cfg-' + key);
+      if (sel) {
+        sel.innerHTML = d[key].map(v => `<option value="${v}">${v}</option>`).join('');
+      }
+    });
+  }
+  
+  async function startSession() {
+    sessionConfig = {
+      industry: document.getElementById('cfg-industry').value,
+      region: document.getElementById('cfg-region').value,
+      size: document.getElementById('cfg-size').value,
+      work_type: document.getElementById('cfg-work_type').value,
+      tone: document.getElementById('cfg-tone').value,
+      difficulty: document.getElementById('cfg-difficulty').value,
+      duration_min: parseInt(document.getElementById('cfg-duration_min').value),
+      scoring_focus: document.getElementById('cfg-scoring_focus').value,
+      client_voice: document.getElementById('cfg-client_voice').value
+    };
+    
+    const result = await apiCall('startSession', { 
+      student_code: studentCode, 
+      config: sessionConfig 
+    });
+    
+    if (!result.success) {
+      alert(result.error);
+      return;
+    }
+    
+    sessionId = result.session_id;
+    systemPrompt = result.system_prompt;
+    history = [];
+    
+    showScreen('chat');
+    startTimer();
+    setupSpeechRecognition();
+    
+    addMessage('system', `Interview started. Client is ready. Duration: ${sessionConfig.duration_min} min.`);
+  }
+  
+  function showScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+  }
+  
+  function addMessage(role, content) {
+    const log = document.getElementById('chat-log');
+    const div = document.createElement('div');
+    div.className = 'msg ' + role;
+    div.textContent = (role === 'user' ? 'You: ' : role === 'ai' ? 'Client: ' : '') + content;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+  }
+  
+  async function sendMessage() {
+    const input = document.getElementById('user-input');
+    const msg = input.value.trim();
+    if (!msg) return;
+    
+    addMessage('user', msg);
+    input.value = '';
+    
+    const historyPayload = history.map(h => ({ role: h.role, content: h.content }));
+    if (historyPayload.length === 0) {
+      historyPayload.push({ role: 'system', content: '', systemPrompt: systemPrompt });
+    } else {
+      historyPayload[0].systemPrompt = systemPrompt;
+    }
+    
+    history.push({ role: 'user', content: msg });
+    
+    const result = await apiCall('chatTurn', {
+      session_id: sessionId,
+      student_message: msg,
+      history: [{ role: 'system', content: '', systemPrompt: systemPrompt }, ...history.slice(0, -1), { role: 'user', content: msg }]
+    });
+    
+    if (!result.success) {
+      addMessage('system', 'Error: ' + result.error);
+      return;
+    }
+    
+    history.push({ role: 'assistant', content: result.reply });
+    addMessage('ai', result.reply);
+    speakText(result.reply);
+  }
+  
+  function speakText(text) {
+    if (!('speechSynthesis' in window)) return;
+    const utter = new SpeechSynthesisUtterance(text);
+    const voice = sessionConfig.client_voice || '';
+    utter.lang = voice.includes('AU') ? 'en-AU' : 'en-US';
+    speechSynthesis.speak(utter);
+  }
+  
+  function setupSpeechRecognition() {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+      document.getElementById('mic-btn').style.display = 'none';
+      return;
+    }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SR();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = 'en-US';
+    
+    recognition.onresult = (e) => {
+      const transcript = e.results[0][0].transcript;
+      document.getElementById('user-input').value = transcript;
+      stopMic();
+    };
+    recognition.onerror = (e) => {
+      addMessage('system', 'Mic error: ' + e.error);
+      stopMic();
+    };
+    recognition.onend = () => stopMic();
+  }
+  
+  function toggleMic() {
+    if (isRecording) stopMic();
+    else startMic();
+  }
+  function startMic() {
+    if (!recognition) return;
+    try {
+      recognition.start();
+      isRecording = true;
+      document.getElementById('mic-btn').classList.add('recording');
+      document.getElementById('mic-btn').textContent = '🔴 Stop';
+    } catch(e) {}
+  }
+  function stopMic() {
+    if (recognition) try { recognition.stop(); } catch(e) {}
+    isRecording = false;
+    document.getElementById('mic-btn').classList.remove('recording');
+    document.getElementById('mic-btn').textContent = '🎤 Mic';
+  }
+  
+  function startTimer() {
+    startTime = Date.now();
+    timerInterval = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      const m = Math.floor(elapsed / 60);
+      const s = elapsed % 60;
+      document.getElementById('timer').textContent = `Time: ${m}:${s.toString().padStart(2,'0')}`;
+      
+      if (elapsed >= sessionConfig.duration_min * 60) {
+        clearInterval(timerInterval);
+        addMessage('system', 'Time up! Ending session...');
+        endSession();
+      }
+    }, 1000);
+  }
+  
+  async function endSession() {
+    clearInterval(timerInterval);
+    stopMic();
+    
+    const transcript = history.map(h => 
+      (h.role === 'user' ? 'BOOKKEEPER: ' : 'CLIENT: ') + h.content
+    ).join('\n\n');
+    
+    addMessage('system', 'Scoring your performance...');
+    
+    const result = await apiCall('endAndScore', {
+      session_id: sessionId,
+      transcript: transcript
+    });
+    
+    if (!result.success) {
+      alert('Scoring failed: ' + result.error);
+      return;
+    }
+    
+    renderReport(result.score_report);
+    showScreen('report');
+  }
+  
+  function renderReport(report) {
+    document.getElementById('overall-score').textContent = report.overall_score;
+    
+    const dimHtml = Object.entries(report.dimension_scores).map(([k,v]) => 
+      `<div class="score-card"><strong>${k.toUpperCase()}: ${v.score}</strong><p style="color:#94a3b8;font-size:13px">${v.one_line_justification}</p></div>`
+    ).join('');
+    document.getElementById('dimensions').innerHTML = dimHtml;
+    
+    document.getElementById('wins').innerHTML = report.wins.map(w => 
+      `<div class="score-card"><em>"${w.quote_from_bookkeeper}"</em><p style="color:#94a3b8;font-size:13px;margin-top:6px">${w.why_it_worked}</p></div>`
+    ).join('');
+    
+    document.getElementById('improvements').innerHTML = report.improvements.map(i => 
+      `<div class="score-card"><em>"${i.actual_bookkeeper_response}"</em><p style="color:#fca5a5;font-size:13px;margin-top:6px">${i.what_went_wrong}</p><p style="color:#86efac;font-size:13px;margin-top:6px">Better: ${i.example_better_response}</p></div>`
+    ).join('');
+  }
+</script>
+</body>
+</html>
