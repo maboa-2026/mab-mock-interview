@@ -11,7 +11,16 @@
   h1 { font-size: 24px; margin-bottom: 20px; }
   .screen { display: none; background: #1e293b; padding: 24px; border-radius: 12px; margin-bottom: 20px; }
   .screen.active { display: block; }
-  input, select, button, textarea { width: 100%; padding: 12px; margin: 6px 0; border: 1px solid #334155; border-radius: 8px; background: #0f172a; color: #e2e8f0; font-size: 14px; }
+  input, select, button, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 6px 0;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-size: 14px;
+  }
   button { background: #3b82f6; color: white; border: none; cursor: pointer; font-weight: 600; }
   button:hover { background: #2563eb; }
   button:disabled { background: #475569; cursor: not-allowed; }
@@ -24,29 +33,68 @@
   .controls button { flex: 1; }
   .mic-btn.recording { background: #dc2626; animation: pulse 1s infinite; }
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
-  .error { color: #fca5a5; padding: 10px; background: #7f1d1d; border-radius: 6px; margin: 10px 0; }
+  .error { color: #fca5a5; padding: 10px; background: #7f1d1d; border-radius: 6px; margin: 10px 0; display:none; }
+  .warning { color: #fde68a; padding: 10px; background: #78350f; border-radius: 6px; margin: 10px 0; display:none; }
+  .success { color: #86efac; padding: 10px; background: #14532d; border-radius: 6px; margin: 10px 0; display:none; }
   .score-card { background: #0f172a; padding: 16px; border-radius: 8px; margin: 8px 0; }
   .score-num { font-size: 48px; font-weight: bold; color: #3b82f6; }
   label { display: block; margin-top: 10px; font-size: 13px; color: #94a3b8; }
+  .small-note { font-size: 12px; color: #94a3b8; margin-top: 6px; line-height: 1.5; }
+  .access-help {
+    margin-top: 6px;
+    padding: 10px 12px;
+    background: #451a03;
+    border: 1px solid #f59e0b;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #fde68a;
+    line-height: 1.5;
+  }
+  .access-help a {
+    color: #fde68a;
+    font-weight: 700;
+    text-decoration: underline;
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
 </style>
 </head>
 <body>
 <div class="container">
   <h1>🎯 MAB Instant Mock Interview</h1>
-  
+
   <!-- SCREEN 1: Login -->
   <div id="screen-login" class="screen active">
-    <h2>Enter your student code</h2>
-    <input type="text" id="student-code" placeholder="MAB-1001" autocomplete="off">
+    <h2>Enter your enrolled email and access code</h2>
+
+    <label for="student-email">Enrolled Email</label>
+    <input type="email" id="student-email" placeholder="you@example.com" autocomplete="email">
+
+    <label for="access-code">Access Code</label>
+    <input type="text" id="access-code" class="mono" placeholder="ABC123" maxlength="6" autocomplete="off">
+
+    <div class="access-help">
+      Don’t have your code?
+      <a href="https://mabconsultingph.com/courses/mab-exclusive-ai-tools/lessons/access-the-ai-tools-here/topic/request-my-access-code/" target="_blank" rel="noopener">
+        Request your access code here
+      </a>.
+      Codes rotate every hour.
+    </div>
+
     <button onclick="login()">Continue</button>
-    <div id="login-error" class="error" style="display:none"></div>
+    <div id="login-error" class="error"></div>
+    <div id="login-warning" class="warning"></div>
   </div>
-  
+
   <!-- SCREEN 2: Config -->
   <div id="screen-config" class="screen">
     <h2>Welcome, <span id="student-name" style="font-size:16px"></span></h2>
     <p style="color:#94a3b8;font-size:13px">Sessions remaining today: <span id="sessions-left"></span></p>
-    
+
     <label>Industry</label><select id="cfg-industry"></select>
     <label>Region</label><select id="cfg-region"></select>
     <label>Business size</label><select id="cfg-size"></select>
@@ -56,10 +104,10 @@
     <label>Duration (min)</label><select id="cfg-duration_min"></select>
     <label>Scoring focus</label><select id="cfg-scoring_focus"></select>
     <label>Client voice</label><select id="cfg-client_voice"></select>
-    
+
     <button onclick="startSession()" style="margin-top:16px">Start Interview</button>
   </div>
-  
+
   <!-- SCREEN 3: Chat -->
   <div id="screen-chat" class="screen">
     <div id="timer" style="text-align:right;color:#94a3b8;font-size:13px">Time: 0:00</div>
@@ -71,7 +119,7 @@
       <button onclick="endSession()" style="background:#dc2626">End & Score</button>
     </div>
   </div>
-  
+
   <!-- SCREEN 4: Report -->
   <div id="screen-report" class="screen">
     <h2>Your Score</h2>
@@ -89,10 +137,10 @@
 </div>
 
 <script>
-  // PASTE YOUR APPS SCRIPT WEB APP URL BELOW (after deployment)
   const API_URL = 'https://script.google.com/macros/s/AKfycbz4P62It5Ha_t9BZezKDTkLaAAmL9k1QRW9bIzOsvQvIrYYk_49tS-BPkBpZkDjlcu7/exec';
-  
-  let studentCode = '';
+
+  let studentEmail = '';
+  let accessCode = '';
   let sessionId = '';
   let systemPrompt = '';
   let history = [];
@@ -101,36 +149,72 @@
   let timerInterval = null;
   let recognition = null;
   let isRecording = false;
-  
+
+  document.getElementById('access-code').addEventListener('input', function(e) {
+    e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  });
+
   async function apiCall(action, data = {}) {
     const response = await fetch(API_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain' }, // avoids CORS preflight
+      headers: { 'Content-Type': 'text/plain' },
       body: JSON.stringify({ action, ...data })
     });
     return await response.json();
   }
-  
+
+  function showLoginError(message, type = 'error') {
+    const errorEl = document.getElementById('login-error');
+    const warningEl = document.getElementById('login-warning');
+    errorEl.style.display = 'none';
+    warningEl.style.display = 'none';
+
+    if (type === 'warning') {
+      warningEl.textContent = message;
+      warningEl.style.display = 'block';
+    } else {
+      errorEl.textContent = message;
+      errorEl.style.display = 'block';
+    }
+  }
+
   async function login() {
-    const code = document.getElementById('student-code').value.trim().toUpperCase();
-    const errEl = document.getElementById('login-error');
-    errEl.style.display = 'none';
-    
-    const result = await apiCall('validateStudent', { student_code: code });
-    if (!result.success) {
-      errEl.textContent = result.error;
-      errEl.style.display = 'block';
+    const email = document.getElementById('student-email').value.trim().toLowerCase();
+    const code = document.getElementById('access-code').value.trim().toUpperCase();
+
+    document.getElementById('login-error').style.display = 'none';
+    document.getElementById('login-warning').style.display = 'none';
+
+    if (!email || email.indexOf('@') === -1) {
+      showLoginError('Please enter a valid email address.');
       return;
     }
-    
-    studentCode = code;
+
+    if (!code || code.length < 4) {
+      showLoginError('Please enter your access code.', 'warning');
+      return;
+    }
+
+    const result = await apiCall('validateAccess', {
+      email: email,
+      accessCode: code
+    });
+
+    if (!result.success) {
+      showLoginError(result.error);
+      return;
+    }
+
+    studentEmail = email;
+    accessCode = code;
+
     document.getElementById('student-name').textContent = result.email;
     document.getElementById('sessions-left').textContent = result.sessions_remaining_today;
-    
+
     await loadDropdowns();
     showScreen('config');
   }
-  
+
   async function loadDropdowns() {
     const result = await apiCall('getDropdowns');
     const d = result.dropdowns;
@@ -141,7 +225,7 @@
       }
     });
   }
-  
+
   async function startSession() {
     sessionConfig = {
       industry: document.getElementById('cfg-industry').value,
@@ -150,37 +234,38 @@
       work_type: document.getElementById('cfg-work_type').value,
       tone: document.getElementById('cfg-tone').value,
       difficulty: document.getElementById('cfg-difficulty').value,
-      duration_min: parseInt(document.getElementById('cfg-duration_min').value),
+      duration_min: parseInt(document.getElementById('cfg-duration_min').value, 10),
       scoring_focus: document.getElementById('cfg-scoring_focus').value,
       client_voice: document.getElementById('cfg-client_voice').value
     };
-    
-    const result = await apiCall('startSession', { 
-      student_code: studentCode, 
-      config: sessionConfig 
+
+    const result = await apiCall('startSession', {
+      email: studentEmail,
+      accessCode: accessCode,
+      config: sessionConfig
     });
-    
+
     if (!result.success) {
       alert(result.error);
       return;
     }
-    
+
     sessionId = result.session_id;
     systemPrompt = result.system_prompt;
     history = [];
-    
+
     showScreen('chat');
     startTimer();
     setupSpeechRecognition();
-    
+
     addMessage('system', `Interview started. Client is ready. Duration: ${sessionConfig.duration_min} min.`);
   }
-  
+
   function showScreen(name) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById('screen-' + name).classList.add('active');
   }
-  
+
   function addMessage(role, content) {
     const log = document.getElementById('chat-log');
     const div = document.createElement('div');
@@ -189,40 +274,37 @@
     log.appendChild(div);
     log.scrollTop = log.scrollHeight;
   }
-  
+
   async function sendMessage() {
     const input = document.getElementById('user-input');
     const msg = input.value.trim();
     if (!msg) return;
-    
+
     addMessage('user', msg);
     input.value = '';
-    
-    const historyPayload = history.map(h => ({ role: h.role, content: h.content }));
-    if (historyPayload.length === 0) {
-      historyPayload.push({ role: 'system', content: '', systemPrompt: systemPrompt });
-    } else {
-      historyPayload[0].systemPrompt = systemPrompt;
-    }
-    
+
     history.push({ role: 'user', content: msg });
-    
+
+    const apiHistory = [{ role: 'system', content: '', systemPrompt: systemPrompt }]
+      .concat(history.slice(0, history.length - 1))
+      .concat([{ role: 'user', content: msg }]);
+
     const result = await apiCall('chatTurn', {
       session_id: sessionId,
       student_message: msg,
-      history: [{ role: 'system', content: '', systemPrompt: systemPrompt }, ...history.slice(0, -1), { role: 'user', content: msg }]
+      history: apiHistory
     });
-    
+
     if (!result.success) {
       addMessage('system', 'Error: ' + result.error);
       return;
     }
-    
+
     history.push({ role: 'assistant', content: result.reply });
     addMessage('ai', result.reply);
     speakText(result.reply);
   }
-  
+
   function speakText(text) {
     if (!('speechSynthesis' in window)) return;
     const utter = new SpeechSynthesisUtterance(text);
@@ -230,7 +312,7 @@
     utter.lang = voice.includes('AU') ? 'en-AU' : 'en-US';
     speechSynthesis.speak(utter);
   }
-  
+
   function setupSpeechRecognition() {
     if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
       document.getElementById('mic-btn').style.display = 'none';
@@ -241,7 +323,7 @@
     recognition.continuous = false;
     recognition.interimResults = false;
     recognition.lang = 'en-US';
-    
+
     recognition.onresult = (e) => {
       const transcript = e.results[0][0].transcript;
       document.getElementById('user-input').value = transcript;
@@ -253,11 +335,12 @@
     };
     recognition.onend = () => stopMic();
   }
-  
+
   function toggleMic() {
     if (isRecording) stopMic();
     else startMic();
   }
+
   function startMic() {
     if (!recognition) return;
     try {
@@ -267,13 +350,16 @@
       document.getElementById('mic-btn').textContent = '🔴 Stop';
     } catch(e) {}
   }
+
   function stopMic() {
-    if (recognition) try { recognition.stop(); } catch(e) {}
+    if (recognition) {
+      try { recognition.stop(); } catch(e) {}
+    }
     isRecording = false;
     document.getElementById('mic-btn').classList.remove('recording');
     document.getElementById('mic-btn').textContent = '🎤 Mic';
   }
-  
+
   function startTimer() {
     startTime = Date.now();
     timerInterval = setInterval(() => {
@@ -281,7 +367,7 @@
       const m = Math.floor(elapsed / 60);
       const s = elapsed % 60;
       document.getElementById('timer').textContent = `Time: ${m}:${s.toString().padStart(2,'0')}`;
-      
+
       if (elapsed >= sessionConfig.duration_min * 60) {
         clearInterval(timerInterval);
         addMessage('system', 'Time up! Ending session...');
@@ -289,44 +375,46 @@
       }
     }, 1000);
   }
-  
+
   async function endSession() {
     clearInterval(timerInterval);
     stopMic();
-    
-    const transcript = history.map(h => 
+
+    const transcript = history.map(h =>
       (h.role === 'user' ? 'BOOKKEEPER: ' : 'CLIENT: ') + h.content
     ).join('\n\n');
-    
+
     addMessage('system', 'Scoring your performance...');
-    
+
     const result = await apiCall('endAndScore', {
       session_id: sessionId,
-      transcript: transcript
+      transcript: transcript,
+      email: studentEmail,
+      accessCode: accessCode
     });
-    
+
     if (!result.success) {
       alert('Scoring failed: ' + result.error);
       return;
     }
-    
+
     renderReport(result.score_report);
     showScreen('report');
   }
-  
+
   function renderReport(report) {
     document.getElementById('overall-score').textContent = report.overall_score;
-    
-    const dimHtml = Object.entries(report.dimension_scores).map(([k,v]) => 
+
+    const dimHtml = Object.entries(report.dimension_scores).map(([k,v]) =>
       `<div class="score-card"><strong>${k.toUpperCase()}: ${v.score}</strong><p style="color:#94a3b8;font-size:13px">${v.one_line_justification}</p></div>`
     ).join('');
     document.getElementById('dimensions').innerHTML = dimHtml;
-    
-    document.getElementById('wins').innerHTML = report.wins.map(w => 
+
+    document.getElementById('wins').innerHTML = report.wins.map(w =>
       `<div class="score-card"><em>"${w.quote_from_bookkeeper}"</em><p style="color:#94a3b8;font-size:13px;margin-top:6px">${w.why_it_worked}</p></div>`
     ).join('');
-    
-    document.getElementById('improvements').innerHTML = report.improvements.map(i => 
+
+    document.getElementById('improvements').innerHTML = report.improvements.map(i =>
       `<div class="score-card"><em>"${i.actual_bookkeeper_response}"</em><p style="color:#fca5a5;font-size:13px;margin-top:6px">${i.what_went_wrong}</p><p style="color:#86efac;font-size:13px;margin-top:6px">Better: ${i.example_better_response}</p></div>`
     ).join('');
   }
