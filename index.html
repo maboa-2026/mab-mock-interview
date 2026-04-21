@@ -4,72 +4,362 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MAB Instant Mock Interview</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
+  :root {
+    --navy: #1B3A5C;
+    --navy-dark: #132948;
+    --navy-light: #2A5A8C;
+    --gold: #C8A951;
+    --gold-light: #E5C878;
+    --bg: #F5F6FA;
+    --card: #FFFFFF;
+    --text: #1F2937;
+    --muted: #6B7280;
+    --border: #E5E7EB;
+    --success: #10B981;
+    --warn: #F59E0B;
+    --danger: #EF4444;
+    --chat-user: #E8F0FF;
+    --chat-ai: #F8F5EC;
+    --chat-system: #FFF7ED;
+    --shadow: 0 8px 24px rgba(27,58,92,0.08);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; background: #0f172a; color: #e2e8f0; padding: 20px; min-height: 100vh; }
-  .container { max-width: 800px; margin: 0 auto; }
-  h1 { font-size: 24px; margin-bottom: 20px; }
-  .screen { display: none; background: #1e293b; padding: 24px; border-radius: 12px; margin-bottom: 20px; }
-  .screen.active { display: block; }
-  input, select, button, textarea {
-    width: 100%;
-    padding: 12px;
-    margin: 6px 0;
-    border: 1px solid #334155;
-    border-radius: 8px;
-    background: #0f172a;
-    color: #e2e8f0;
+
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: linear-gradient(180deg, #EEF2F7 0%, #F8F6F2 100%);
+    color: var(--text);
+    padding: 20px;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .brand-kicker {
+    color: var(--gold);
+    background: var(--navy);
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .page-header h1 {
+    font-size: 30px;
+    line-height: 1.15;
+    color: var(--navy);
+    margin-bottom: 8px;
+    font-weight: 800;
+  }
+
+  .page-header p {
+    color: var(--muted);
     font-size: 14px;
   }
-  button { background: #3b82f6; color: white; border: none; cursor: pointer; font-weight: 600; }
-  button:hover { background: #2563eb; }
-  button:disabled { background: #475569; cursor: not-allowed; }
-  .chat-log { height: 400px; overflow-y: auto; border: 1px solid #334155; border-radius: 8px; padding: 16px; margin: 12px 0; background: #0f172a; }
-  .msg { margin-bottom: 12px; padding: 10px; border-radius: 8px; }
-  .msg.user { background: #1e40af; }
-  .msg.ai { background: #334155; }
-  .msg.system { background: #78350f; font-style: italic; font-size: 12px; }
-  .controls { display: flex; gap: 8px; }
-  .controls button { flex: 1; }
-  .mic-btn.recording { background: #dc2626; animation: pulse 1s infinite; }
-  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
-  .error { color: #fca5a5; padding: 10px; background: #7f1d1d; border-radius: 6px; margin: 10px 0; display:none; }
-  .warning { color: #fde68a; padding: 10px; background: #78350f; border-radius: 6px; margin: 10px 0; display:none; }
-  .success { color: #86efac; padding: 10px; background: #14532d; border-radius: 6px; margin: 10px 0; display:none; }
-  .score-card { background: #0f172a; padding: 16px; border-radius: 8px; margin: 8px 0; }
-  .score-num { font-size: 48px; font-weight: bold; color: #3b82f6; }
-  label { display: block; margin-top: 10px; font-size: 13px; color: #94a3b8; }
-  .small-note { font-size: 12px; color: #94a3b8; margin-top: 6px; line-height: 1.5; }
-  .access-help {
-    margin-top: 6px;
-    padding: 10px 12px;
-    background: #451a03;
-    border: 1px solid #f59e0b;
-    border-radius: 8px;
-    font-size: 12px;
-    color: #fde68a;
+
+  .screen {
+    display: none;
+    background: var(--card);
+    padding: 28px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+
+  .screen.active { display: block; }
+
+  .screen h2 {
+    font-size: 22px;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+
+  .screen-sub {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 18px;
     line-height: 1.5;
   }
-  .access-help a {
-    color: #fde68a;
+
+  label {
+    display: block;
+    margin-top: 14px;
+    margin-bottom: 6px;
+    font-size: 12px;
     font-weight: 700;
+    color: var(--navy);
+    letter-spacing: .4px;
+    text-transform: uppercase;
+  }
+
+  input, select, button, textarea {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--text);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(200,169,81,.12);
+  }
+
+  button {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 18px rgba(27,58,92,.18);
+  }
+
+  button:disabled {
+    background: #94A3B8;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .secondary-btn {
+    background: #fff;
+    color: var(--navy);
+    border: 1.5px solid var(--navy);
+  }
+
+  .secondary-btn:hover:not(:disabled) {
+    background: #F8FAFC;
+  }
+
+  .danger-btn {
+    background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+  }
+
+  .access-help {
+    margin-top: 8px;
+    padding: 12px 14px;
+    background: #FFF8E8;
+    border: 1px solid #F5D98D;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: #6B5B17;
+    line-height: 1.55;
+  }
+
+  .access-help a {
+    color: #6B5B17;
+    font-weight: 800;
     text-decoration: underline;
   }
+
   .mono {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: 'JetBrains Mono', monospace;
     letter-spacing: 3px;
     text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .error, .warning, .success {
+    padding: 12px 14px;
+    border-radius: 10px;
+    margin-top: 12px;
+    font-size: 13px;
+    display: none;
+    line-height: 1.5;
+  }
+
+  .error { color: #991B1B; background: #FEF2F2; border: 1px solid #FECACA; }
+  .warning { color: #92400E; background: #FFFBEB; border: 1px solid #FDE68A; }
+  .success { color: #166534; background: #ECFDF5; border: 1px solid #BBF7D0; }
+
+  .session-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 8px;
+    margin-bottom: 18px;
+  }
+
+  .session-pill strong { color: var(--navy); }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 720px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .chat-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .timer-chip {
+    background: #EEF2FF;
+    color: var(--navy);
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 13px;
     font-weight: 700;
+  }
+
+  .chat-log {
+    height: 420px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin: 12px 0;
+    background: #FAFBFD;
+  }
+
+  .msg {
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.55;
+    border: 1px solid transparent;
+  }
+
+  .msg.user {
+    background: var(--chat-user);
+    border-color: #C7D7FE;
+    margin-left: 40px;
+  }
+
+  .msg.ai {
+    background: var(--chat-ai);
+    border-color: #EBDDB7;
+    margin-right: 40px;
+  }
+
+  .msg.system {
+    background: var(--chat-system);
+    border-color: #FED7AA;
+    font-style: italic;
+    font-size: 12px;
+    color: #7C2D12;
+  }
+
+  .controls {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .controls button { flex: 1; }
+
+  .mic-btn.recording {
+    background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+    animation: pulse 1s infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+
+  .score-hero {
+    text-align: center;
+    padding: 18px 18px 10px;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #EEF4FF 0%, #FFF8EA 100%);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+  }
+
+  .score-num {
+    font-size: 56px;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .score-sub {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .section-title {
+    margin-top: 22px;
+    margin-bottom: 10px;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--navy);
+  }
+
+  .score-card {
+    background: #F8FAFC;
+    padding: 16px;
+    border-radius: 12px;
+    margin: 8px 0;
+    border: 1px solid var(--border);
+  }
+
+  .score-card strong {
+    color: var(--navy);
+    font-size: 15px;
+  }
+
+  .report-actions {
+    margin-top: 20px;
   }
 </style>
 </head>
 <body>
 <div class="container">
-  <h1>🎯 MAB Instant Mock Interview</h1>
+  <div class="page-header">
+    <div class="brand-kicker">MAB Instant</div>
+    <h1>Mock Interview</h1>
+    <p>Practice discovery calls, objections, and pricing conversations in a safe simulated client session.</p>
+  </div>
 
   <!-- SCREEN 1: Login -->
   <div id="screen-login" class="screen active">
-    <h2>Enter your enrolled email and access code</h2>
+    <h2>Access your session</h2>
+    <p class="screen-sub">Enter your enrolled email and current access code to continue.</p>
 
     <label for="student-email">Enrolled Email</label>
     <input type="email" id="student-email" placeholder="you@example.com" autocomplete="email">
@@ -85,54 +375,96 @@
       Codes rotate every hour.
     </div>
 
-    <button onclick="login()">Continue</button>
+    <button onclick="login()" style="margin-top:16px;">Continue</button>
     <div id="login-error" class="error"></div>
     <div id="login-warning" class="warning"></div>
   </div>
 
   <!-- SCREEN 2: Config -->
   <div id="screen-config" class="screen">
-    <h2>Welcome, <span id="student-name" style="font-size:16px"></span></h2>
-    <p style="color:#94a3b8;font-size:13px">Sessions remaining today: <span id="sessions-left"></span></p>
+    <h2>Configure your mock interview</h2>
+    <p class="screen-sub">Welcome, <strong id="student-name"></strong>. Choose your setup below.</p>
 
-    <label>Industry</label><select id="cfg-industry"></select>
-    <label>Region</label><select id="cfg-region"></select>
-    <label>Business size</label><select id="cfg-size"></select>
-    <label>Work type</label><select id="cfg-work_type"></select>
-    <label>Client tone</label><select id="cfg-tone"></select>
-    <label>Difficulty</label><select id="cfg-difficulty"></select>
-    <label>Duration (min)</label><select id="cfg-duration_min"></select>
-    <label>Scoring focus</label><select id="cfg-scoring_focus"></select>
-    <label>Client voice</label><select id="cfg-client_voice"></select>
+    <div class="session-pill">
+      <span>Sessions remaining today:</span>
+      <strong id="sessions-left"></strong>
+    </div>
 
-    <button onclick="startSession()" style="margin-top:16px">Start Interview</button>
+    <div class="grid-2">
+      <div>
+        <label>Industry</label><select id="cfg-industry"></select>
+      </div>
+      <div>
+        <label>Region</label><select id="cfg-region"></select>
+      </div>
+      <div>
+        <label>Business size</label><select id="cfg-size"></select>
+      </div>
+      <div>
+        <label>Work type</label><select id="cfg-work_type"></select>
+      </div>
+      <div>
+        <label>Client tone</label><select id="cfg-tone"></select>
+      </div>
+      <div>
+        <label>Difficulty</label><select id="cfg-difficulty"></select>
+      </div>
+      <div>
+        <label>Duration (min)</label><select id="cfg-duration_min"></select>
+      </div>
+      <div>
+        <label>Scoring focus</label><select id="cfg-scoring_focus"></select>
+      </div>
+      <div style="grid-column: 1 / -1;">
+        <label>Client voice</label><select id="cfg-client_voice"></select>
+      </div>
+    </div>
+
+    <button onclick="startSession()" style="margin-top:18px;">Start Interview</button>
   </div>
 
   <!-- SCREEN 3: Chat -->
   <div id="screen-chat" class="screen">
-    <div id="timer" style="text-align:right;color:#94a3b8;font-size:13px">Time: 0:00</div>
+    <div class="chat-topbar">
+      <h2 style="margin:0;">Live interview</h2>
+      <div id="timer" class="timer-chip">Time: 0:00</div>
+    </div>
+
+    <p class="screen-sub" style="margin-bottom:8px;">Respond as if this were a real client discovery call.</p>
+
     <div id="chat-log" class="chat-log"></div>
+
+    <label for="user-input">Your Response</label>
     <textarea id="user-input" rows="3" placeholder="Type or click mic to speak..."></textarea>
+
     <div class="controls">
       <button id="mic-btn" class="mic-btn" onclick="toggleMic()">🎤 Mic</button>
       <button onclick="sendMessage()">Send</button>
-      <button onclick="endSession()" style="background:#dc2626">End & Score</button>
+      <button onclick="endSession()" class="danger-btn">End & Score</button>
     </div>
   </div>
 
   <!-- SCREEN 4: Report -->
   <div id="screen-report" class="screen">
-    <h2>Your Score</h2>
-    <div class="score-card">
+    <h2>Your performance report</h2>
+    <p class="screen-sub">Here’s your mock interview evaluation.</p>
+
+    <div class="score-hero">
       <div class="score-num" id="overall-score">--</div>
-      <p style="color:#94a3b8">Overall Performance</p>
+      <div class="score-sub">Overall Performance</div>
     </div>
+
     <div id="dimensions"></div>
-    <h3 style="margin-top:20px">✅ What worked</h3>
+
+    <div class="section-title">✅ What worked</div>
     <div id="wins"></div>
-    <h3 style="margin-top:20px">⚠️ What to improve</h3>
+
+    <div class="section-title">⚠️ What to improve</div>
     <div id="improvements"></div>
-    <button onclick="location.reload()" style="margin-top:20px">Start New Session</button>
+
+    <div class="report-actions">
+      <button onclick="location.reload()">Start New Session</button>
+    </div>
   </div>
 </div>
 
@@ -406,16 +738,16 @@
     document.getElementById('overall-score').textContent = report.overall_score;
 
     const dimHtml = Object.entries(report.dimension_scores).map(([k,v]) =>
-      `<div class="score-card"><strong>${k.toUpperCase()}: ${v.score}</strong><p style="color:#94a3b8;font-size:13px">${v.one_line_justification}</p></div>`
+      `<div class="score-card"><strong>${k.toUpperCase()}: ${v.score}</strong><p style="color:#64748b;font-size:13px;margin-top:6px;">${v.one_line_justification}</p></div>`
     ).join('');
     document.getElementById('dimensions').innerHTML = dimHtml;
 
     document.getElementById('wins').innerHTML = report.wins.map(w =>
-      `<div class="score-card"><em>"${w.quote_from_bookkeeper}"</em><p style="color:#94a3b8;font-size:13px;margin-top:6px">${w.why_it_worked}</p></div>`
+      `<div class="score-card"><em>"${w.quote_from_bookkeeper}"</em><p style="color:#64748b;font-size:13px;margin-top:8px;">${w.why_it_worked}</p></div>`
     ).join('');
 
     document.getElementById('improvements').innerHTML = report.improvements.map(i =>
-      `<div class="score-card"><em>"${i.actual_bookkeeper_response}"</em><p style="color:#fca5a5;font-size:13px;margin-top:6px">${i.what_went_wrong}</p><p style="color:#86efac;font-size:13px;margin-top:6px">Better: ${i.example_better_response}</p></div>`
+      `<div class="score-card"><em>"${i.actual_bookkeeper_response}"</em><p style="color:#B91C1C;font-size:13px;margin-top:8px;">${i.what_went_wrong}</p><p style="color:#166534;font-size:13px;margin-top:8px;"><strong>Better:</strong> ${i.example_better_response}</p></div>`
     ).join('');
   }
 </script>
