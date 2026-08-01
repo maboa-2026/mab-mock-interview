@@ -38,15 +38,9 @@
     min-height: 100vh;
   }
 
-  .container {
-    max-width: 920px;
-    margin: 0 auto;
-  }
+  .container { max-width: 920px; margin: 0 auto; }
 
-  .page-header {
-    text-align: center;
-    margin-bottom: 24px;
-  }
+  .page-header { text-align: center; margin-bottom: 24px; }
 
   .brand-kicker {
     color: var(--gold);
@@ -69,10 +63,7 @@
     font-weight: 800;
   }
 
-  .page-header p {
-    color: var(--muted);
-    font-size: 14px;
-  }
+  .page-header p { color: var(--muted); font-size: 14px; }
 
   .screen {
     display: none;
@@ -86,11 +77,7 @@
 
   .screen.active { display: block; }
 
-  .screen h2 {
-    font-size: 22px;
-    color: var(--navy);
-    margin-bottom: 8px;
-  }
+  .screen h2 { font-size: 22px; color: var(--navy); margin-bottom: 8px; }
 
   .screen-sub {
     color: var(--muted);
@@ -128,6 +115,8 @@
     box-shadow: 0 0 0 3px rgba(200,169,81,.12);
   }
 
+  textarea[readonly] { background: #F8FAFC; color: var(--muted); }
+
   button {
     background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
     color: white;
@@ -148,19 +137,9 @@
     transform: none;
   }
 
-  .secondary-btn {
-    background: #fff;
-    color: var(--navy);
-    border: 1.5px solid var(--navy);
-  }
-
-  .secondary-btn:hover:not(:disabled) {
-    background: #F8FAFC;
-  }
-
-  .danger-btn {
-    background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
-  }
+  .secondary-btn { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+  .secondary-btn:hover:not(:disabled) { background: #F8FAFC; }
+  .danger-btn { background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%); }
 
   .access-help {
     margin-top: 8px;
@@ -173,11 +152,7 @@
     line-height: 1.55;
   }
 
-  .access-help a {
-    color: #6B5B17;
-    font-weight: 800;
-    text-decoration: underline;
-  }
+  .access-help a { color: #6B5B17; font-weight: 800; text-decoration: underline; }
 
   .mono {
     font-family: 'JetBrains Mono', monospace;
@@ -215,15 +190,9 @@
 
   .session-pill strong { color: var(--navy); }
 
-  .grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 
-  @media (max-width: 720px) {
-    .grid-2 { grid-template-columns: 1fr; }
-  }
+  @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
 
   .chat-topbar {
     display: flex;
@@ -262,17 +231,8 @@
     border: 1px solid transparent;
   }
 
-  .msg.user {
-    background: var(--chat-user);
-    border-color: #C7D7FE;
-    margin-left: 40px;
-  }
-
-  .msg.ai {
-    background: var(--chat-ai);
-    border-color: #EBDDB7;
-    margin-right: 40px;
-  }
+  .msg.user { background: var(--chat-user); border-color: #C7D7FE; margin-left: 40px; }
+  .msg.ai { background: var(--chat-ai); border-color: #EBDDB7; margin-right: 40px; }
 
   .msg.system {
     background: var(--chat-system);
@@ -282,12 +242,16 @@
     color: #7C2D12;
   }
 
-  .controls {
-    display: flex;
-    gap: 10px;
-    margin-top: 10px;
+  .msg.thinking {
+    background: #F1F5F9;
+    border-color: #E2E8F0;
+    color: var(--muted);
+    font-style: italic;
+    font-size: 13px;
+    margin-right: 40px;
   }
 
+  .controls { display: flex; gap: 10px; margin-top: 10px; }
   .controls button { flex: 1; }
 
   .mic-btn.recording {
@@ -295,9 +259,13 @@
     animation: pulse 1s infinite;
   }
 
-  @keyframes pulse {
-    0%,100% { opacity: 1; }
-    50% { opacity: 0.7; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.7; } }
+
+  .input-hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.5;
   }
 
   .score-hero {
@@ -317,10 +285,7 @@
     margin-bottom: 8px;
   }
 
-  .score-sub {
-    color: var(--muted);
-    font-size: 14px;
-  }
+  .score-sub { color: var(--muted); font-size: 14px; }
 
   .section-title {
     margin-top: 22px;
@@ -338,14 +303,9 @@
     border: 1px solid var(--border);
   }
 
-  .score-card strong {
-    color: var(--navy);
-    font-size: 15px;
-  }
+  .score-card strong { color: var(--navy); font-size: 15px; }
 
-  .report-actions {
-    margin-top: 20px;
-  }
+  .report-actions { margin-top: 20px; }
 </style>
 </head>
 <body>
@@ -375,7 +335,7 @@
       Codes rotate every hour.
     </div>
 
-    <button onclick="login()" style="margin-top:16px;">Continue</button>
+    <button id="login-btn" onclick="login()" style="margin-top:16px;">Continue</button>
     <div id="login-error" class="error"></div>
     <div id="login-warning" class="warning"></div>
   </div>
@@ -391,36 +351,19 @@
     </div>
 
     <div class="grid-2">
-      <div>
-        <label>Industry</label><select id="cfg-industry"></select>
-      </div>
-      <div>
-        <label>Region</label><select id="cfg-region"></select>
-      </div>
-      <div>
-        <label>Business size</label><select id="cfg-size"></select>
-      </div>
-      <div>
-        <label>Work type</label><select id="cfg-work_type"></select>
-      </div>
-      <div>
-        <label>Client tone</label><select id="cfg-tone"></select>
-      </div>
-      <div>
-        <label>Difficulty</label><select id="cfg-difficulty"></select>
-      </div>
-      <div>
-        <label>Duration (min)</label><select id="cfg-duration_min"></select>
-      </div>
-      <div>
-        <label>Scoring focus</label><select id="cfg-scoring_focus"></select>
-      </div>
-      <div style="grid-column: 1 / -1;">
-        <label>Client voice</label><select id="cfg-client_voice"></select>
-      </div>
+      <div><label>Industry</label><select id="cfg-industry"></select></div>
+      <div><label>Region</label><select id="cfg-region"></select></div>
+      <div><label>Business size</label><select id="cfg-size"></select></div>
+      <div><label>Work type</label><select id="cfg-work_type"></select></div>
+      <div><label>Client tone</label><select id="cfg-tone"></select></div>
+      <div><label>Difficulty</label><select id="cfg-difficulty"></select></div>
+      <div><label>Duration (min)</label><select id="cfg-duration_min"></select></div>
+      <div><label>Scoring focus</label><select id="cfg-scoring_focus"></select></div>
+      <div style="grid-column: 1 / -1;"><label>Client voice</label><select id="cfg-client_voice"></select></div>
     </div>
 
-    <button onclick="startSession()" style="margin-top:18px;">Start Interview</button>
+    <button id="start-btn" onclick="startSession()" style="margin-top:18px;">Start Interview</button>
+    <div id="config-error" class="error"></div>
   </div>
 
   <!-- SCREEN 3: Chat -->
@@ -435,12 +378,13 @@
     <div id="chat-log" class="chat-log"></div>
 
     <label for="user-input">Your Response</label>
-    <textarea id="user-input" rows="3" placeholder="Type or click mic to speak..."></textarea>
+    <textarea id="user-input" rows="3" readonly placeholder="Click the mic and speak your answer..."></textarea>
+    <div class="input-hint" id="input-hint">Voice only — click 🎤 Mic, speak, then Send.</div>
 
     <div class="controls">
       <button id="mic-btn" class="mic-btn" onclick="toggleMic()">🎤 Mic</button>
-      <button onclick="sendMessage()">Send</button>
-      <button onclick="endSession()" class="danger-btn">End & Score</button>
+      <button id="send-btn" onclick="sendMessage()">Send</button>
+      <button id="end-btn" onclick="endSession()" class="danger-btn">End &amp; Score</button>
     </div>
   </div>
 
@@ -471,30 +415,56 @@
 <script>
   const API_URL = 'https://script.google.com/macros/s/AKfycbz4P62It5Ha_t9BZezKDTkLaAAmL9k1QRW9bIzOsvQvIrYYk_49tS-BPkBpZkDjlcu7/exec';
 
+  const MAX_CLIENT_RETRIES = 2;      // ilang ulit uulitin kapag rate-limited
+  const CLIENT_RETRY_DELAY = 3500;   // ms
+
   let studentEmail = '';
   let accessCode = '';
   let sessionId = '';
-  let systemPrompt = '';
   let history = [];
   let sessionConfig = {};
   let startTime = null;
   let timerInterval = null;
   let recognition = null;
   let isRecording = false;
+  let busy = false;
+  let sessionEnded = false;
+  let voicesReady = false;
+  let autoMic = true;
 
   document.getElementById('access-code').addEventListener('input', function(e) {
     e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
   });
 
-  async function apiCall(action, data = {}) {
-    const response = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify({ action, ...data })
-    });
-    return await response.json();
+  document.getElementById('user-input').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey && !this.readOnly) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  if ('speechSynthesis' in window) {
+    speechSynthesis.onvoiceschanged = function() { voicesReady = true; };
+    speechSynthesis.getVoices();
   }
 
+  // ---------------- API ----------------
+  async function apiCall(action, data = {}) {
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ action, ...data })
+      });
+      return await response.json();
+    } catch (err) {
+      return { success: false, error: 'Connection problem. Check your internet and try again.', retryable: true };
+    }
+  }
+
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  // ---------------- Login ----------------
   function showLoginError(message, type = 'error') {
     const errorEl = document.getElementById('login-error');
     const warningEl = document.getElementById('login-warning');
@@ -511,6 +481,7 @@
   }
 
   async function login() {
+    const btn = document.getElementById('login-btn');
     const email = document.getElementById('student-email').value.trim().toLowerCase();
     const code = document.getElementById('access-code').value.trim().toUpperCase();
 
@@ -527,10 +498,13 @@
       return;
     }
 
-    const result = await apiCall('validateAccess', {
-      email: email,
-      accessCode: code
-    });
+    btn.disabled = true;
+    btn.textContent = 'Checking...';
+
+    const result = await apiCall('validateAccess', { email: email, accessCode: code });
+
+    btn.disabled = false;
+    btn.textContent = 'Continue';
 
     if (!result.success) {
       showLoginError(result.error);
@@ -549,16 +523,22 @@
 
   async function loadDropdowns() {
     const result = await apiCall('getDropdowns');
+    if (!result.success) return;
     const d = result.dropdowns;
     Object.keys(d).forEach(key => {
       const sel = document.getElementById('cfg-' + key);
       if (sel) {
-        sel.innerHTML = d[key].map(v => `<option value="${v}">${v}</option>`).join('');
+        sel.innerHTML = d[key].map(v => '<option value="' + v + '">' + v + '</option>').join('');
       }
     });
   }
 
+  // ---------------- Session ----------------
   async function startSession() {
+    const btn = document.getElementById('start-btn');
+    const errEl = document.getElementById('config-error');
+    errEl.style.display = 'none';
+
     sessionConfig = {
       industry: document.getElementById('cfg-industry').value,
       region: document.getElementById('cfg-region').value,
@@ -571,26 +551,34 @@
       client_voice: document.getElementById('cfg-client_voice').value
     };
 
+    btn.disabled = true;
+    btn.textContent = 'Starting...';
+
     const result = await apiCall('startSession', {
       email: studentEmail,
       accessCode: accessCode,
       config: sessionConfig
     });
 
+    btn.disabled = false;
+    btn.textContent = 'Start Interview';
+
     if (!result.success) {
-      alert(result.error);
+      errEl.textContent = result.error;
+      errEl.style.display = 'block';
       return;
     }
 
     sessionId = result.session_id;
-    systemPrompt = result.system_prompt;
     history = [];
+    sessionEnded = false;
 
     showScreen('chat');
     startTimer();
     setupSpeechRecognition();
 
-    addMessage('system', `Interview started. Client is ready. Duration: ${sessionConfig.duration_min} min.`);
+    addMessage('system', 'Interview started. Client is ready. Duration: ' + sessionConfig.duration_min + ' min.');
+    addMessage('system', 'Start the call — introduce yourself and open the conversation.');
   }
 
   function showScreen(name) {
@@ -598,74 +586,164 @@
     document.getElementById('screen-' + name).classList.add('active');
   }
 
-  function addMessage(role, content) {
+  function addMessage(role, content, id) {
     const log = document.getElementById('chat-log');
     const div = document.createElement('div');
     div.className = 'msg ' + role;
+    if (id) div.id = id;
     div.textContent = (role === 'user' ? 'You: ' : role === 'ai' ? 'Client: ' : '') + content;
     log.appendChild(div);
     log.scrollTop = log.scrollHeight;
+    return div;
   }
 
+  function removeMessage(id) {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+  }
+
+  function setBusy(state) {
+    busy = state;
+    document.getElementById('send-btn').disabled = state;
+    document.getElementById('mic-btn').disabled = state;
+    document.getElementById('send-btn').textContent = state ? 'Sending...' : 'Send';
+  }
+
+  // ---------------- Chat ----------------
   async function sendMessage() {
+    if (busy || sessionEnded) return;
+
     const input = document.getElementById('user-input');
     const msg = input.value.trim();
     if (!msg) return;
 
+    stopMic();
+    setBusy(true);
+
     addMessage('user', msg);
     input.value = '';
 
-    history.push({ role: 'user', content: msg });
+    // NOTE: hindi muna isasama sa history ang message hangga't walang
+    // matagumpay na sagot — para hindi masira ang user/model alternation.
+    const priorHistory = history.slice();
 
-    const apiHistory = [{ role: 'system', content: '', systemPrompt: systemPrompt }]
-      .concat(history.slice(0, history.length - 1))
-      .concat([{ role: 'user', content: msg }]);
+    const thinkingEl = addMessage('thinking', 'Client is thinking...', 'thinking-msg');
 
-    const result = await apiCall('chatTurn', {
-      session_id: sessionId,
-      student_message: msg,
-      history: apiHistory
-    });
+    let result = null;
+    for (let attempt = 0; attempt <= MAX_CLIENT_RETRIES; attempt++) {
+      result = await apiCall('chatTurn', {
+        session_id: sessionId,
+        student_message: msg,
+        history: priorHistory
+      });
+
+      if (result.success || !result.retryable) break;
+
+      if (attempt < MAX_CLIENT_RETRIES) {
+        thinkingEl.textContent = 'Client is thinking... (still on the line)';
+        await sleep(CLIENT_RETRY_DELAY);
+      }
+    }
+
+    removeMessage('thinking-msg');
+    setBusy(false);
 
     if (!result.success) {
-      addMessage('system', 'Error: ' + result.error);
+      addMessage('system', result.error);
+      // Ibalik ang message para hindi mawala ang sinabi ng student
+      input.value = msg;
+      if (result.end_session) endSession();
       return;
     }
 
+    history.push({ role: 'user', content: msg });
     history.push({ role: 'assistant', content: result.reply });
+
     addMessage('ai', result.reply);
     speakText(result.reply);
   }
 
+  // ---------------- Voice out ----------------
+  function pickVoice(clientVoice) {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = speechSynthesis.getVoices();
+    if (!voices.length) return null;
+
+    const wantAU = clientVoice.indexOf('AU') !== -1;
+    const wantMale = clientVoice.indexOf('Male') !== -1;
+    const lang = wantAU ? 'en-au' : 'en-us';
+
+    let pool = voices.filter(v => (v.lang || '').replace('_', '-').toLowerCase() === lang);
+    if (!pool.length) pool = voices.filter(v => (v.lang || '').toLowerCase().indexOf('en') === 0);
+    if (!pool.length) return null;
+
+    const hints = wantMale
+      ? ['male', 'david', 'daniel', 'alex', 'george', 'james', 'fred', 'rishi']
+      : ['female', 'zira', 'samantha', 'karen', 'fiona', 'victoria', 'moira', 'tessa'];
+
+    const match = pool.filter(v => hints.some(h => v.name.toLowerCase().indexOf(h) !== -1))[0];
+    return match || pool[0];
+  }
+
   function speakText(text) {
-    if (!('speechSynthesis' in window)) return;
+    if (!('speechSynthesis' in window)) {
+      if (autoMic && !sessionEnded) setTimeout(startMic, 400);
+      return;
+    }
+
     const utter = new SpeechSynthesisUtterance(text);
-    const voice = sessionConfig.client_voice || '';
-    utter.lang = voice.includes('AU') ? 'en-AU' : 'en-US';
+    const clientVoice = sessionConfig.client_voice || '';
+    utter.lang = clientVoice.indexOf('AU') !== -1 ? 'en-AU' : 'en-US';
+
+    const v = pickVoice(clientVoice);
+    if (v) utter.voice = v;
+
+    utter.onend = function() {
+      // Auto-mic pagkatapos magsalita ng client — voice-first flow
+      if (autoMic && !sessionEnded && !busy) setTimeout(startMic, 350);
+    };
+
+    speechSynthesis.cancel();
     speechSynthesis.speak(utter);
   }
 
+  // ---------------- Voice in ----------------
   function setupSpeechRecognition() {
-    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    const supported = ('webkitSpeechRecognition' in window) || ('SpeechRecognition' in window);
+    const input = document.getElementById('user-input');
+    const hint = document.getElementById('input-hint');
+
+    if (!supported) {
+      // Fallback: kung walang mic support (hal. Firefox), payagan ang typing
       document.getElementById('mic-btn').style.display = 'none';
+      input.readOnly = false;
+      input.placeholder = 'Type your response...';
+      hint.textContent = 'Your browser does not support voice input. Use Chrome or Edge for the full voice experience.';
+      autoMic = false;
       return;
     }
+
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     recognition = new SR();
     recognition.continuous = false;
     recognition.interimResults = false;
     recognition.lang = 'en-US';
 
-    recognition.onresult = (e) => {
+    recognition.onresult = function(e) {
       const transcript = e.results[0][0].transcript;
-      document.getElementById('user-input').value = transcript;
+      const el = document.getElementById('user-input');
+      el.value = (el.value ? el.value + ' ' : '') + transcript;
       stopMic();
     };
-    recognition.onerror = (e) => {
-      addMessage('system', 'Mic error: ' + e.error);
+
+    recognition.onerror = function(e) {
+      if (e.error !== 'no-speech' && e.error !== 'aborted') {
+        addMessage('system', 'Mic error: ' + e.error);
+      }
       stopMic();
     };
-    recognition.onend = () => stopMic();
+
+    recognition.onend = function() { stopMic(); };
   }
 
   function toggleMic() {
@@ -674,31 +752,36 @@
   }
 
   function startMic() {
-    if (!recognition) return;
+    if (!recognition || isRecording || busy || sessionEnded) return;
+    if ('speechSynthesis' in window && speechSynthesis.speaking) return;
     try {
       recognition.start();
       isRecording = true;
-      document.getElementById('mic-btn').classList.add('recording');
-      document.getElementById('mic-btn').textContent = '🔴 Stop';
-    } catch(e) {}
+      const btn = document.getElementById('mic-btn');
+      btn.classList.add('recording');
+      btn.textContent = '🔴 Stop';
+    } catch (e) {}
   }
 
   function stopMic() {
     if (recognition) {
-      try { recognition.stop(); } catch(e) {}
+      try { recognition.stop(); } catch (e) {}
     }
     isRecording = false;
-    document.getElementById('mic-btn').classList.remove('recording');
-    document.getElementById('mic-btn').textContent = '🎤 Mic';
+    const btn = document.getElementById('mic-btn');
+    btn.classList.remove('recording');
+    btn.textContent = '🎤 Mic';
   }
 
+  // ---------------- Timer ----------------
   function startTimer() {
     startTime = Date.now();
-    timerInterval = setInterval(() => {
+    timerInterval = setInterval(function() {
       const elapsed = Math.floor((Date.now() - startTime) / 1000);
       const m = Math.floor(elapsed / 60);
       const s = elapsed % 60;
-      document.getElementById('timer').textContent = `Time: ${m}:${s.toString().padStart(2,'0')}`;
+      document.getElementById('timer').textContent =
+        'Time: ' + m + ':' + String(s).padStart(2, '0');
 
       if (elapsed >= sessionConfig.duration_min * 60) {
         clearInterval(timerInterval);
@@ -708,25 +791,54 @@
     }, 1000);
   }
 
+  // ---------------- End + Score ----------------
   async function endSession() {
+    if (sessionEnded) return;
+    sessionEnded = true;
+
     clearInterval(timerInterval);
     stopMic();
+    autoMic = false;
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
 
-    const transcript = history.map(h =>
-      (h.role === 'user' ? 'BOOKKEEPER: ' : 'CLIENT: ') + h.content
-    ).join('\n\n');
+    document.getElementById('end-btn').disabled = true;
+    document.getElementById('send-btn').disabled = true;
+    document.getElementById('mic-btn').disabled = true;
 
-    addMessage('system', 'Scoring your performance...');
+    if (!history.length) {
+      addMessage('system', 'No conversation to score yet. Start a new session.');
+      sessionEnded = false;
+      document.getElementById('end-btn').disabled = false;
+      document.getElementById('send-btn').disabled = false;
+      document.getElementById('mic-btn').disabled = false;
+      return;
+    }
 
-    const result = await apiCall('endAndScore', {
-      session_id: sessionId,
-      transcript: transcript,
-      email: studentEmail,
-      accessCode: accessCode
-    });
+    const transcript = history.map(function(h) {
+      return (h.role === 'user' ? 'BOOKKEEPER: ' : 'CLIENT: ') + h.content;
+    }).join('\n\n');
+
+    addMessage('system', 'Scoring your performance... this takes a few seconds.', 'scoring-msg');
+
+    let result = null;
+    for (let attempt = 0; attempt <= MAX_CLIENT_RETRIES; attempt++) {
+      result = await apiCall('endAndScore', {
+        session_id: sessionId,
+        transcript: transcript,
+        email: studentEmail,
+        accessCode: accessCode
+      });
+
+      if (result.success || !result.retryable) break;
+      if (attempt < MAX_CLIENT_RETRIES) await sleep(CLIENT_RETRY_DELAY);
+    }
+
+    removeMessage('scoring-msg');
 
     if (!result.success) {
-      alert('Scoring failed: ' + result.error);
+      addMessage('system', 'Scoring failed: ' + result.error + ' Click End & Score again to retry.');
+      sessionEnded = false;
+      document.getElementById('end-btn').disabled = false;
       return;
     }
 
@@ -734,21 +846,35 @@
     showScreen('report');
   }
 
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
   function renderReport(report) {
     document.getElementById('overall-score').textContent = report.overall_score;
 
-    const dimHtml = Object.entries(report.dimension_scores).map(([k,v]) =>
-      `<div class="score-card"><strong>${k.toUpperCase()}: ${v.score}</strong><p style="color:#64748b;font-size:13px;margin-top:6px;">${v.one_line_justification}</p></div>`
-    ).join('');
-    document.getElementById('dimensions').innerHTML = dimHtml;
+    const dims = report.dimension_scores || {};
+    document.getElementById('dimensions').innerHTML = Object.keys(dims).map(function(k) {
+      const v = dims[k];
+      return '<div class="score-card"><strong>' + esc(k.toUpperCase()) + ': ' + esc(v.score) +
+             '</strong><p style="color:#64748b;font-size:13px;margin-top:6px;">' +
+             esc(v.one_line_justification) + '</p></div>';
+    }).join('');
 
-    document.getElementById('wins').innerHTML = report.wins.map(w =>
-      `<div class="score-card"><em>"${w.quote_from_bookkeeper}"</em><p style="color:#64748b;font-size:13px;margin-top:8px;">${w.why_it_worked}</p></div>`
-    ).join('');
+    document.getElementById('wins').innerHTML = (report.wins || []).map(function(w) {
+      return '<div class="score-card"><em>"' + esc(w.quote_from_bookkeeper) +
+             '"</em><p style="color:#64748b;font-size:13px;margin-top:8px;">' +
+             esc(w.why_it_worked) + '</p></div>';
+    }).join('');
 
-    document.getElementById('improvements').innerHTML = report.improvements.map(i =>
-      `<div class="score-card"><em>"${i.actual_bookkeeper_response}"</em><p style="color:#B91C1C;font-size:13px;margin-top:8px;">${i.what_went_wrong}</p><p style="color:#166534;font-size:13px;margin-top:8px;"><strong>Better:</strong> ${i.example_better_response}</p></div>`
-    ).join('');
+    document.getElementById('improvements').innerHTML = (report.improvements || []).map(function(i) {
+      return '<div class="score-card"><em>"' + esc(i.actual_bookkeeper_response) +
+             '"</em><p style="color:#B91C1C;font-size:13px;margin-top:8px;">' +
+             esc(i.what_went_wrong) +
+             '</p><p style="color:#166534;font-size:13px;margin-top:8px;"><strong>Better:</strong> ' +
+             esc(i.example_better_response) + '</p></div>';
+    }).join('');
   }
 </script>
 </body>
